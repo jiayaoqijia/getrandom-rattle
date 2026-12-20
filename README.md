@@ -414,7 +414,8 @@ Some details differ from the Rust crate. `Error` holds a plain `i32` and not a `
 larger here. The Rust code turns the answer into a `usize` and an `i32` with `try_from`, where this port compares, with
 the same results.
 
-[RustSec](https://rustsec.org/packages/getrandom.html) had no advisory for `getrandom` on 2026-12-21.
+The [RustSec advisory database](https://github.com/rustsec/advisory-db) had no folder for `getrandom`, and so no
+advisory, on 2026-12-21.
 
 ## Use it with an AI model
 
