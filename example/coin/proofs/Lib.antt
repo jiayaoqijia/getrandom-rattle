@@ -1,0 +1,43 @@
+-- Copyright 2026 The getrandom-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ
+from Rattle.coin.crate.needs use main-returns-goal
+from Rattle.coin.specs use Exits
+from Rattle.getrandom.specs use joined
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.std.specs.Lemmas.Claims use only_own
+from RattleGenerated.Prelude use Some, bit_and
+from native.List use get_elem?, get_or
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub ruleset default_tactic = (auto)
+
+first_is : (bytes : List ℕ) (byte : ℕ) → get_elem? bytes 0 ≡ Some byte → get_or bytes 0 0 ≡ byte
+first_is [] _ is = absurd (cc only is)
+first_is (_ ∷ _) _ is = cc only is
+
+-- `main`'s claim is of all the program's calls, so it has to hold of the log that `fill` leaves.
+pub main-returns {𝓁} : main-returns-goal {𝓁}
+main-returns known _ ends =
+    rw (only_own ends) (elim known.match-fill.branch [
+      | inl way ↦
+          let (calls, logged, (_, ended, is)) = rw way.in-Ok.is at known.fill.ensures.io in
+          let bit : known.match-fill.value ≡ bit_and (get_or (joined calls) 0 0) 1 =
+            way.value-is
+              ∙ ap (λ byte. bit_and byte 1)
+                  (sym (first_is known.borrow-fill.new way.element-byte.value way.element-byte.is)
+                    ∙ ap (λ bytes. get_or bytes 0 0) is) in
+          record { plain = tt; io = subst (Exits known.match-fill.value) logged (inl (ended omega, bit)) }
+      | inr way ↦
+          let (calls, logged, (_, ended)) = rw way.in-Err.is at known.fill.ensures.io in
+          record {
+            plain = tt;
+            io = subst (Exits known.match-fill.value) logged (inr (way.value-is, way.in-Err.field-0, ended));
+          }
+    ])

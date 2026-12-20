@@ -1,0 +1,79 @@
+// Copyright 2026 The getrandom-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! Asks the kernel for a key and two numbers, and proves where each byte of the key came from.
+
+#![targets("x86_64-linux")]
+
+use getrandom::Error;
+
+ghost { from Rattle.getrandom.specs use Asking, Ends, Exchange, Own, failed, filled, joined };
+
+/// A new key of 32 bytes. The contract says that the key is, byte for byte, what the kernel answered, and
+/// that the function asked the system for nothing else. It does not say that the key is random.
+#[partial]
+#[never_panics]
+#[unconfined]
+pub fn new_key() -> Result<[u8; 32], Error>
+    always io { Own (Asking 32 io.old) io.log }
+    ensures io {
+        (calls : List Exchange) × (io.old ++ calls ≡ io.new)
+        × elim result [
+          | Ok key ↦ Ends 32 calls filled × (key ≡ joined calls)
+          | Err error ↦ Ends 32 calls (failed error)
+        ]
+    }
+{
+    let mut key = [0; 32];
+    getrandom::fill(&mut key)?;
+    Ok(key)
+}
+
+/// The text of an error: the kernel's number, or that the error is the crate's own.
+#[unconfined]
+fn report(error: Error) {
+    match error.raw_os_error() {
+        Some(number) => println!("the kernel refused, with error {}", number),
+        None => {
+            if error == Error::UNEXPECTED {
+                println!("the kernel answered what it never should");
+            } else {
+                println!("an error of the crate's own");
+            }
+        }
+    }
+}
+
+#[unconfined]
+fn main() {
+    match new_key() {
+        Ok(key) => {
+            print!("key: ");
+            for byte in key {
+                print!("{:02x}", byte);
+            }
+            println!();
+        }
+        Err(error) => report(error),
+    }
+
+    let mut buffer = [0u8; 5];
+    assert!(getrandom::fill(&mut buffer) == Ok(()));
+    println!("5 bytes: {:?}", buffer);
+
+    match getrandom::u32() {
+        Ok(number) => println!("u32: {}", number),
+        Err(error) => report(error),
+    }
+    match getrandom::u64() {
+        Ok(number) => println!("u64: {}", number),
+        Err(error) => report(error),
+    }
+
+    // An empty buffer is filled without a system call.
+    assert!(getrandom::fill(&mut []) == Ok(()));
+
+    // The crate's own errors have no number of the kernel, and a caller can make its own.
+    assert!(Error::UNEXPECTED.raw_os_error() == None);
+    assert!(Error::new_custom(7) != Error::new_custom(8));
+}

@@ -1,0 +1,15 @@
+{
+  "name": "getrandom-rattle",
+  "owner": {
+    "name": "jiayaoqijia",
+    "url": "https://github.com/jiayaoqijia"
+  },
+  "description": "Use getrandom-rattle, bytes from the Linux kernel's random number generator for Rattle, with proved contracts about the system calls: every byte of a filled buffer is what the kernel answered.",
+  "plugins": [
+    {
+      "name": "getrandom-rattle",
+      "source": "./",
+      "description": "Use getrandom-rattle, bytes from the Linux kernel's random number generator for Rattle, with proved contracts about the system calls: every byte of a filled buffer is what the kernel answered."
+    }
+  ]
+}

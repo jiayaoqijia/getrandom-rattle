@@ -1,0 +1,24 @@
+// Copyright 2026 The getrandom-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! Flips a coin. The exit status is 0 or 1, as the lowest bit of one byte from the kernel says, or 2 if the
+//! kernel gives an error.
+//!
+//! This `main` has a contract, so the build proves a claim about the whole program: its only system calls are
+//! calls of `getrandom` for one byte, made as `fill` makes them, and its status is the bit of the byte that the
+//! kernel answered. Whether that bit is fair is the kernel's business, and no part of the claim.
+
+#![targets("x86_64-linux")]
+#![never_panics]
+
+#[partial]
+fn main() -> u8
+    always io { specs.Own (specs.Asking 1 []) io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    let mut byte = [0; 1];
+    match getrandom::fill(&mut byte) {
+        Ok(()) => byte[0] & 1,
+        Err(_) => 2,
+    }
+}

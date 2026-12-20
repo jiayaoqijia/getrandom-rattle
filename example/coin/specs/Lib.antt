@@ -1,0 +1,21 @@
+-- Copyright 2026 The getrandom-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+-- What `coin` claims of its system calls and its exit status.
+
+from Prim.Native.Nat use ℕ
+from Rattle.getrandom.specs use Ends, Exchange, failed, filled, joined
+pub from Rattle.getrandom.specs use Asking
+from Rattle.getrandom.types use error-Error as Error
+pub from Rattle.std.specs.System.Io use Own, all_calls
+from RattleGenerated.Prelude use bit_and
+from native.List use get_or
+from std.List use List
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Either the calls filled one byte, and the status is its lowest bit. Or the last call failed, and the status is 2.
+abbrev pub Exits : (status : ℕ) → List Exchange → Type 0
+Exits status calls =
+    (Ends 1 calls filled × (status ≡ bit_and (get_or (joined calls) 0 0) 1))
+    ⊎ ((status ≡ 2) × (error : Error) × Ends 1 calls (failed error))

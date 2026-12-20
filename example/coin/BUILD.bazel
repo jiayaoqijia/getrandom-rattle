@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "coin",
+    deps = [
+        "@rattle//library/std",
+        "//getrandom:getrandom",
+    ],
+)

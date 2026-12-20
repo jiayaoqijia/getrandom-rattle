@@ -1,0 +1,12 @@
+{
+  "name": "getrandom-rattle",
+  "version": "0.1.0",
+  "description": "Use getrandom-rattle, bytes from the Linux kernel's random number generator for Rattle, with proved contracts about the system calls: every byte of a filled buffer is what the kernel answered.",
+  "author": {
+    "name": "jiayaoqijia",
+    "url": "https://github.com/jiayaoqijia"
+  },
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/jiayaoqijia/getrandom-rattle",
+  "repository": "https://github.com/jiayaoqijia/getrandom-rattle"
+}
